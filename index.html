@@ -39,7 +39,9 @@
   .batch .label { flex:1; }
   .card { border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
   .card.bad { border-color:var(--ng); }
-  .card h3 { margin:0 0 6px; font-size:15px; display:flex; justify-content:space-between; }
+  .card h3 { margin:0 0 6px; font-size:15px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .card h3 .right { display:flex; align-items:center; gap:10px; }
+  .card h3 button { font-size:14px; padding:6px 16px; min-height:36px; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
   .notice { background:#fff8e1; border:1px solid #ffe082; border-radius:6px; padding:8px 12px; font-size:13px; }
   details summary { cursor:pointer; color:var(--main); font-size:14px; }
@@ -885,13 +887,13 @@
     });
   }
 
-  async function copy(text) {
+  async function copy(text, msg) {
     try { await navigator.clipboard.writeText(text); }
     catch {
       const ta = document.createElement("textarea");
       ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
     }
-    toast("コピーしました。ChatGPTに貼り付けてください");
+    toast(msg || "コピーしました。ChatGPTに貼り付けてください");
   }
 
   function renderPreview() {
@@ -938,7 +940,18 @@
       const title = document.createElement("span");
       title.textContent = `${rec.id}　${rec.user || "（利用者名なし）"} 様`;
       const stat = document.createElement("span");
-      h.append(title, stat);
+      const copyBtn = document.createElement("button");
+      copyBtn.textContent = "コピー";
+      copyBtn.title = "この人の報告書（7行）をコピーします";
+      copyBtn.addEventListener("click", async () => {
+        await copy(reportLines(rec).join("\n"), `${rec.user || rec.id} 様の報告書をコピーしました`);
+        copyBtn.textContent = "コピーしました";
+        setTimeout(() => (copyBtn.textContent = "コピー"), 2000);
+      });
+      const right = document.createElement("span");
+      right.className = "right";
+      right.append(stat, copyBtn);
+      h.append(title, right);
       const ta = document.createElement("textarea");
       ta.rows = 8;
       ta.value = rec.report.text;
