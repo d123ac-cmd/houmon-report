@@ -1,8 +1,8 @@
-/* 訪問介護 月次報告書づくり：オフライン用（版 20261215100508）
+/* 訪問介護 月次報告書づくり：オフライン用（版 20261215100920）
    ツール本体のファイルだけを端末に保存する。記録PDFや報告書には一切触れない。
    開くときは端末に保存した版をすぐに表示し（電波がなくても開ける）、
    ネットにつながっていれば裏で最新版を取り込んで、次に開いたときから新しい版になる。 */
-const CACHE='houmon-report-20261215100508';
+const CACHE='houmon-report-20261215100920';
 const FILES=['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./icon-192.png','./icon-512.png'];
 const SHELL='./index.html';
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})));await self.skipWaiting();})());});
@@ -16,4 +16,4 @@ self.addEventListener('fetch',e=>{
     return (await refresh(r))||new Response('<!doctype html><meta charset="utf-8"><p style="font:16px sans-serif;padding:24px">ネットにつながっていません。一度ネットにつながった状態で開くと、次からは電波がなくても使えます。</p>',{headers:{'Content-Type':'text/html; charset=utf-8'}});})());return;}
   e.respondWith((async()=>{const hit=await caches.match(r,{ignoreSearch:true});if(hit)return hit;return (await refresh(r))||Response.error();})());
 });
-self.addEventListener('message',e=>{if(e.data==='status')e.waitUntil((async()=>{const c=await caches.open(CACHE);const ok=!!(await c.match(SHELL));e.source&&e.source.postMessage({type:'hr-offline',ok,ver:'20261215100508'});})());});
+self.addEventListener('message',e=>{if(e.data==='status')e.waitUntil((async()=>{const c=await caches.open(CACHE);const ok=!!(await c.match(SHELL));e.source&&e.source.postMessage({type:'hr-offline',ok,ver:'20261215100920'});})());});

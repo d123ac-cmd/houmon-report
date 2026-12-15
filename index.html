@@ -1021,8 +1021,13 @@
       navigator.serviceWorker.addEventListener("message", (e) => {
         if (e.data && e.data.type === "hr-offline") show(e.data.ok ? `電波がなくても使えます（版 ${e.data.ver}）` : "オフラインの準備中…");
       });
-      const ask = () => (navigator.serviceWorker.controller || r.active) && (navigator.serviceWorker.controller || r.active).postMessage("status");
-      ask(); setTimeout(ask, 3000);
+      let tries = 0;
+      const ask = () => {
+        const w = navigator.serviceWorker.controller || r.active;
+        if (w) w.postMessage("status");
+        if (!/電波がなくても/.test($("offlineState").textContent) && ++tries < 40) setTimeout(ask, 1500); // 準備ができるまで確かめる
+      };
+      ask();
     }).catch(() => show(""));
   }
 
